@@ -3,6 +3,7 @@ import Grundloven.ChaptersV_VII
 import Grundloven.ChaptersVIII_XI
 import Grundloven.Procedures
 import Grundloven.Succession
+import Grundloven.Citations
 
 namespace Grundloven
 

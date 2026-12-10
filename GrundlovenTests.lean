@@ -38,58 +38,58 @@ private def result (sectionNumber ruleIndex : Nat) (facts : List (String × Trut
 -- Three-valued evidence and both paths of the section 72 warrant rule.
 example : result 72 1 [] = some .undetermined := by decide
 example : result 72 1 [
-    ("Authorities searched a home", .no), ("Authorities seized or examined letters or other papers", .no),
-    ("Authorities breached secrecy of post, telegraph or telephone communications", .no)
+    ("fact.authorities-searched-a-home", .no), ("fact.authorities-seized-or-examined-letters-or-other-papers", .no),
+    ("fact.authorities-breached-secrecy-of-post-telegraph-or-telephone-communications", .no)
   ] = some .inapplicable := by decide
 example : result 72 1 [
-    ("Authorities searched a home", .yes), ("A judicial warrant authorizes the intrusion", .yes)
+    ("fact.authorities-searched-a-home", .yes), ("fact.judicial-warrant-authorizes-the-intrusion", .yes)
   ] = some .supported := by decide
 example : result 72 1 [
-    ("Authorities searched a home", .yes), ("A judicial warrant authorizes the intrusion", .no),
-    ("A specific statutory exception authorizes the intrusion", .yes)
+    ("fact.authorities-searched-a-home", .yes), ("fact.judicial-warrant-authorizes-the-intrusion", .no),
+    ("fact.specific-statutory-exception-authorizes-the-intrusion", .yes)
   ] = some .supported := by decide
 example : result 72 1 [
-    ("Authorities searched a home", .yes), ("A judicial warrant authorizes the intrusion", .no),
-    ("A specific statutory exception authorizes the intrusion", .no)
+    ("fact.authorities-searched-a-home", .yes), ("fact.judicial-warrant-authorizes-the-intrusion", .no),
+    ("fact.specific-statutory-exception-authorizes-the-intrusion", .no)
   ] = some .contradicted := by decide
 
 -- Section 73 needs three independent conditions.
 example : result 73 1 [
-    ("The owner was compelled to surrender property", .yes), ("A statute authorizes the expropriation", .yes),
-    ("Full compensation is provided", .yes)
+    ("fact.owner-compelled-to-surrender-property", .yes), ("fact.statute-authorizes-expropriation", .yes),
+    ("fact.full-compensation-provided", .yes)
   ] = some .undetermined := by decide
 example : result 73 1 [
-    ("The owner was compelled to surrender property", .yes), ("A statute authorizes the expropriation", .yes),
-    ("The public interest requires the expropriation", .yes), ("Full compensation is provided", .no)
+    ("fact.owner-compelled-to-surrender-property", .yes), ("fact.statute-authorizes-expropriation", .yes),
+    ("fact.public-interest-requires-expropriation", .yes), ("fact.full-compensation-provided", .no)
   ] = some .contradicted := by decide
 
 -- Confidence vote and caretaker continuity are distinct.
 example : result 15 1 [
-    ("The Folketing expressed no confidence in the Prime Minister", .yes),
-    ("The Prime Minister requested the ministry's dismissal", .no), ("A general election was called", .yes)
+    ("fact.folketing-expressed-no-confidence-in-the-prime-minister", .yes),
+    ("fact.prime-minister-requested-the-ministrys-dismissal", .no), ("fact.general-election-was-called", .yes)
   ] = some .supported := by decide
 example : result 15 2 [
-    ("The ministry lost a confidence vote", .yes), ("A new ministry has been appointed", .no),
-    ("The outgoing ministry continues in a caretaker capacity", .yes)
+    ("fact.ministry-lost-a-confidence-vote", .yes), ("fact.new-ministry-has-been-appointed", .no),
+    ("fact.outgoing-ministry-continues-in-a-caretaker-capacity", .yes)
   ] = some .supported := by decide
 
 -- Section 71(3) does not assume the Greenland derogation.
 example : result 71 3 [
-    ("A person was arrested", .yes), ("The arrested person was brought before a judge within 24 hours", .no)
+    ("fact.person-was-arrested", .yes), ("fact.arrested-person-was-brought-before-a-judge-within-24-hours", .no)
   ] = some .undetermined := by decide
 example : result 71 3 [
-    ("A person was arrested", .yes), ("A valid Greenland statutory derogation covers the requirement", .yes)
+    ("fact.person-was-arrested", .yes), ("fact.valid-greenland-statutory-derogation-covers-the-requirement", .yes)
   ] = some .inapplicable := by decide
 example : result 71 3 [
-    ("A person was arrested", .yes), ("A valid Greenland statutory derogation covers the requirement", .no),
-    ("The arrested person was brought before a judge within 24 hours", .no)
+    ("fact.person-was-arrested", .yes), ("fact.valid-greenland-statutory-derogation-covers-the-requirement", .no),
+    ("fact.arrested-person-was-brought-before-a-judge-within-24-hours", .no)
   ] = some .contradicted := by decide
 
 -- Claimed voting entitlement also requires all the section 29(1) qualifications.
 example : result 29 1 [
-    ("The person is entitled to vote in Folketing elections", .yes),
-    ("The person has reached the applicable voting age", .yes),
-    ("The person has Danish nationality", .no)
+    ("fact.person-is-entitled-to-vote-in-folketing-elections", .yes),
+    ("fact.person-has-reached-the-applicable-voting-age", .yes),
+    ("fact.person-has-danish-nationality", .no)
   ] = some .contradicted := by decide
 
 -- Membership, consent thresholds, and section 50 quorum.
@@ -180,10 +180,10 @@ example : linealPrecedes [1] [1, 1] = true := by decide
 example : linealPrecedes [1, 2] [1, 1] = false := by decide
 example : linealPrecedes [1] [1] = false := by decide
 example : ((findSuccessionSection 5).bind (fun entry => entry.rules[2]?)).map (fun item =>
-    item.check (supplied [("A person with succession rights married", .yes),
-      ("The sovereign consented to the marriage in the Council of State", .no),
-      ("The person loses succession rights", .yes), ("Children born of that marriage lose succession rights", .yes),
-      ("Descendants of children born of that marriage lose succession rights", .yes)])) = some .supported := by decide
+    item.check (supplied [("fact.person-with-succession-rights-married", .yes),
+      ("fact.sovereign-consented-to-the-marriage-in-the-council-of-state", .no),
+      ("fact.person-loses-succession-rights", .yes), ("fact.children-born-of-that-marriage-lose-succession-rights", .yes),
+      ("fact.descendants-of-children-born-of-that-marriage-lose-succession-rights", .yes)])) = some .supported := by decide
 
 private def hasCase (item : Rule) (wanted : Finding) :
     List String → List (String × Truth) → Bool
@@ -207,3 +207,61 @@ private def hasCase (item : Rule) (wanted : Finding) :
       | _ =>
         unless hasCase item .supported item.keys [] do
           throw (IO.userError s!"No supporting case for the rule at {location}")
+
+private def caseText (rows : List (Wording × Truth)) (language : Language) (useIds : Bool) : String :=
+  String.intercalate "\n" (rows.filterMap fun (row, value) => do
+    let name ← if useIds then row.factId else some (row.display language)
+    let value ← value.caseValue language
+    return s!"{name} = {value}")
+
+#eval do
+  unless wordings.length == wordingRows.length do
+    throw (IO.userError "Malformed bilingual catalog row")
+  let english := wordings.map Wording.english
+  let ids := wordings.filterMap Wording.factId
+  let usedIds := ((constitution ++ successionAct).flatMap (fun (entry : Section) => entry.rules.flatMap Rule.keys)).eraseDups
+  unless english.eraseDups.length == english.length && ids.eraseDups.length == ids.length do
+    throw (IO.userError "Duplicate catalog wording or fact ID")
+  unless ids.length == usedIds.length && usedIds.all ids.contains do
+    throw (IO.userError "The fact catalog and the rules disagree")
+  for row in wordings do
+    unless !row.english.isEmpty && !row.danish.isEmpty && row.english != row.danish do
+      throw (IO.userError s!"Missing translation for {row.english}")
+    if let some id := row.factId then
+      unless id.startsWith "fact." do
+        throw (IO.userError s!"Invalid case ID {id}")
+  for (act, sections) in ([(.constitution, constitution), (.succession, successionAct)] : List (Enactment × List Section)) do
+    for entry in sections do
+      let location := s!"{act.display .en} § {entry.number}"
+      unless (findWording entry.title).isSome do
+        throw (IO.userError s!"Untranslated section title at {location}")
+      for (item : Rule) in entry.rules do
+        unless (findWording item.label).isSome do
+          throw (IO.userError s!"Untranslated rule at {location}: {item.label}")
+        let cite : Citation := item.citation act entry.number
+        unless cite == Citation.mk act entry.number item.subsection ||
+            (act == Enactment.succession && entry.number == 7 && cite == Citation.mk .successionAmendment 2 0) do
+          throw (IO.userError s!"Unexpected legal citation at {location}: {item.label}")
+      let vocabulary := factWordings entry
+      let aliases := vocabulary.flatMap (fun (row : Wording) => (row.factId.toList ++ [row.english, row.danish]).eraseDups)
+      unless aliases.eraseDups.length == aliases.length do
+        throw (IO.userError s!"Conflicting fact aliases at {location}")
+      for value in [Truth.yes, .no] do
+        let rows := vocabulary.map (fun row => (row, value))
+        let expected := (vocabulary.filterMap Wording.factId).map (fun id => (id, value))
+        for (language, useIds) in [(Language.en, false), (.da, false), (.en, true)] do
+          let input := caseText rows language useIds
+          match parseCase entry input with
+          | .ok facts =>
+            unless facts == expected do
+              throw (IO.userError s!"Case inputs do not normalize to the same facts at {location}")
+          | .error problem => throw (IO.userError s!"Case input rejected at {location}: {reprStr problem}")
+  let some expropriation := findSection 73 | throw (IO.userError "Missing section 73")
+  match parseCase expropriation
+    "Ejeren blev pålagt at afstå sin ejendom = sand\nfact.owner-compelled-to-surrender-property = false" with
+  | .error (.duplicateFact 2 "fact.owner-compelled-to-surrender-property") => pure ()
+  | _ => throw (IO.userError "Different aliases must not assign the same fact twice")
+
+example : (findSuccessionSection 7).bind (fun entry =>
+    entry.rules[1]?.map (fun item => item.citation .succession 7)) =
+    some ⟨.successionAmendment, 2, 0⟩ := by decide

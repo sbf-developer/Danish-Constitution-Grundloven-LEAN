@@ -1,6 +1,8 @@
 # Danmarks Riges Grundlov in Lean 4
 
-This project models all 89 sections of Denmark’s 1953 Constitutional Act and all seven sections of the Act of Succession referenced by § 2. Every numbered subsection maps to one or more rules. The rules follow the official Danish text. The labels and case inputs are in English. A rule records whether it describes a duty, restriction, power, right, legal effect, declaration, or objective.
+[Læs på dansk](README.da.md) · [Danish and English model notes](MODEL-NOTES.md)
+
+This project models all 89 sections of Denmark’s 1953 Constitutional Act and all seven sections of the Act of Succession referenced by § 2. Every rule identifies the Danish enactment, section, and numbered subsection where applicable. The same Lean model has Danish and English rule descriptions and accepts case facts in either language.
 
 ## Run it
 
@@ -10,22 +12,29 @@ Use Lean 4 with Elan and open a terminal in this folder. The project pins Lean 4
 lake build
 lake env lean --run Main.lean list
 lake env lean --run Main.lean section 73
+lake env lean --run Main.lean da section 73
 lake env lean --run Main.lean check 73 section73.facts
+lake env lean --run Main.lean check 73 section73.da.facts
+lake env lean --run Main.lean da check 73 section73.da.facts
 lake env lean --run Main.lean succession section 5
 ```
 
-The example leaves the public-interest finding open, so the expropriation requirements show as **undetermined**. Add the line `The public interest requires the expropriation = true` to make that finding explicit. Copy the exact fact names from the `section` command, and leave genuinely unknown facts out of the input file.
+Both sample files leave the public-interest finding open, so the expropriation requirements show as **undetermined**. To supply it, add `fact.public-interest-requires-expropriation = true`, `The public interest requires the expropriation = true`, or `Almenvellet kræver ekspropriationen = sand`. These lines refer to the same fact, so use one of them per case. Omit facts that are genuinely unknown.
+
+The `section` command prints the source citation, permanent fact IDs, and labels in the selected display language. Case files accept IDs, English labels, Danish labels, and either pair of values `true`/`false` or `sand`/`falsk`. A case can mix languages. The parser resolves every label to its ID before evaluation and rejects duplicate assignments even when they use different aliases. The published IDs in [Grundloven/Wordings.lean](Grundloven/Wordings.lean) stay fixed when wording changes.
+
+Lean callers can load case text with `parseCase`. When constructing an assignment directly with `supplied`, use the permanent IDs as keys.
 
 - **Supported** means the applicability condition and assertion both evaluate to true for the supplied case.
 - **Contradicted** means the assertion evaluates to false in a case where the rule applies.
 - **Inapplicable** means the applicability condition evaluates to false.
 - **Undetermined** means the supplied facts do not settle the applicability condition or the assertion.
 
-A finding describes an individual assertion. Read it alongside the rule kind. A power can exist without being exercised, and an objective has a different legal role from a duty. The same fact name should describe the same entity and event throughout one scenario.
+A finding describes an individual assertion. Read it alongside the rule kind, such as a duty, restriction, power, right, legal effect, declaration, or objective. The same fact ID should describe the same entity and event throughout one scenario.
 
 ## What the tests establish
 
-`GrundlovenTests.lean` checks the exact section and subsection numbering, then exercises the evaluator on cases involving missing evidence, exceptions, and conflicting evidence. Its boundary tests cover vote fractions, quorum, excluded bill types, timing windows, the difference between § 42 and § 88 referendum outcomes, amendment text identity, and lineal succession priority. The build checks those tests as Lean propositions and runs a case search over every catalogued rule.
+`GrundlovenTests.lean` checks section and subsection coverage, translations, and citations. It parses every case fact as an English label, Danish label, and permanent ID, confirms that all three produce the same facts, and runs a case search over every rule. Its boundary tests cover missing evidence, exceptions, vote fractions, quorum, excluded bill types, timing windows, § 42 and § 88 referendum outcomes, amendment text identity, and lineal succession priority.
 
 `Grundloven/Procedures.lean` contains arithmetic and sequence checks. It proves that at or below half participation there is no § 50 quorum, that an approval tally below 40% of the electorate cannot meet § 88, and that a valid modeled § 88 procedure preserves the bill text across both Folketing passages, the referendum, and royal assent. Supply the operative bill text at each of those four stages to `AmendmentTrace.valid`. The field `referendumDeadline` takes the legally determined six-month cutoff. Use timestamps on the same ordered scale, with enough precision to distinguish events occurring on the same date. [Official Danish text of § 88](https://www.ft.dk/da/dokumenter/bestil-publikationer/publikationer/grundloven/danmarks-riges-grundlov/kapitel-10/paragraf-88)
 
@@ -33,7 +42,7 @@ The § 42 and § 88 tally functions take the applicable majority denominator and
 
 ## Scope of verification
 
-The rule base is a first-pass formalization of the enacted text. In open-textured clauses, it takes facts such as whether the public interest required a taking, whether a derogation was legally applicable, and whether compensation was full as inputs. Administrative practice, judicial doctrine, and implementing statutes such as the Elections Act enter only as supplied conditions. The succession rules take dynasty membership, family relationships, and eligibility as case facts. The formal proofs apply to the model and its inputs. Establishing correspondence with Danish constitutional doctrine requires independent legal review.
+The enacted Danish wording governs the interpretation of each clause. The rule descriptions are explanatory paraphrases. The [bilingual notes](MODEL-NOTES.md) document what the model treats as supplied facts, including the public-interest and compensation findings under § 73, and where implementing legislation or case law can affect a real case. Establishing that the model captures Danish constitutional doctrine requires independent legal review.
 
 ## Sources
 

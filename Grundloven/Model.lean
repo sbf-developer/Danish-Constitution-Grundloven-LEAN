@@ -57,24 +57,35 @@ inductive Kind where
   | duty | prohibition | competence | right | legalEffect | declaration | objective
   deriving Repr, DecidableEq
 
+inductive Enactment where
+  | constitution | succession | successionAmendment
+  deriving Repr, DecidableEq
+
+structure Citation where
+  enactment : Enactment
+  number : Nat
+  subsection : Nat
+  deriving Repr, DecidableEq
+
 structure Rule where
   subsection : Nat
   kind : Kind
   label : String
   applicability : Expr
   conclusion : Expr
+  sourceOverride : Option Citation := none
   deriving Repr
 
 def rule (subsection : Nat) (kind : Kind) (label : String)
     (applicability conclusion : Expr) : Rule :=
-  ⟨subsection, kind, label, applicability, conclusion⟩
+  ⟨subsection, kind, label, applicability, conclusion, none⟩
 
-def stated (subsection : Nat) (kind : Kind) (label : String) : Rule :=
-  rule subsection kind label .always (.fact label)
+def stated (subsection : Nat) (kind : Kind) (label factId : String) : Rule :=
+  rule subsection kind label .always (.fact factId)
 
-def whenAll (subsection : Nat) (kind : Kind) (label : String)
+def whenAll (subsection : Nat) (kind : Kind) (label factId : String)
     (conditions : List String) : Rule :=
-  rule subsection kind label (all conditions) (.fact label)
+  rule subsection kind label (all conditions) (.fact factId)
 
 inductive Finding where
   | inapplicable | supported | contradicted | undetermined
