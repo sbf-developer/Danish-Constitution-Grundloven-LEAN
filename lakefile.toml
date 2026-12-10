@@ -1,0 +1,13 @@
+name = "grundloven"
+version = "1.0.0"
+defaultTargets = ["Grundloven", "GrundlovenCli", "GrundlovenTests"]
+
+[[lean_lib]]
+name = "Grundloven"
+
+[[lean_lib]]
+name = "GrundlovenCli"
+roots = ["Main"]
+
+[[lean_lib]]
+name = "GrundlovenTests"
